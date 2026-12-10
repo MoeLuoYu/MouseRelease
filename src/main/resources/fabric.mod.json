@@ -1,0 +1,34 @@
+{
+	"schemaVersion": 1,
+	"id": "mouserelease",
+	"version": "${version}",
+	"name": "MouseRelease",
+	"description": "按住按键即可释放鼠标光标：点击界面、操作桌面，游戏照常进行；松开即恢复。按键可在原版设置中自由绑定。",
+	"authors": [
+		"MoeLuoYu"
+	],
+	"contact": {
+		"homepage": "https://modrinth.com/mod/mouserelease",
+		"sources": "https://github.com/MoeLuoYu/MouseRelease"
+	},
+	"license": "MIT",
+	"icon": "assets/mouserelease/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"xyz.moeluoyu.mouserelease.MouseReleaseMod"
+		]
+	},
+	"mixins": [
+		{
+			"config": "mouserelease.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.0",
+		"minecraft": ">=26.3 <27",
+		"java": ">=25",
+		"fabric-api": ">=0.162.0"
+	}
+}

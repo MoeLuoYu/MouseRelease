@@ -1,0 +1,19 @@
+{
+	"required": true,
+	"package": "xyz.moeluoyu.mouserelease.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"GuiScreenCloakMixin",
+		"HudChatHoverMixin",
+		"InputConstantsMixin",
+		"KeyboardHandlerMixin",
+		"MouseHandlerMixin",
+		"MinecraftInputMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}
