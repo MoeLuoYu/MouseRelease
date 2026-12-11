@@ -55,6 +55,9 @@ public final class MouseReleaseMod implements ClientModInitializer {
 	private static boolean cursorFree = false;
 	private static Gesture gesture = Gesture.NONE;
 	private static boolean leftHeld = false;
+	private static boolean rightHeld = false;
+	/** 本次按压是否已进入“拖动转视角”（与动作决策正交：长按挖掘中拖动 = 边挖边转） */
+	private static boolean dragging = false;
 	private static double dragAccum = 0.0;
 	private static long pressTime = 0L;
 
@@ -337,6 +340,8 @@ public final class MouseReleaseMod implements ClientModInitializer {
 		Minecraft client = Minecraft.getInstance();
 		if (button == InputConstants.MOUSE_BUTTON_LEFT) {
 			leftHeld = pressed;
+		} else if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
+			rightHeld = pressed;
 		}
 		if (!cursorFree) {
 			return;
@@ -347,6 +352,7 @@ public final class MouseReleaseMod implements ClientModInitializer {
 		if (button == InputConstants.MOUSE_BUTTON_LEFT) {
 			if (pressed) {
 				dragAccum = 0.0;
+				dragging = false;
 				pressTime = Util.getMillis();
 				LOGGER.info("[mouserelease] press L @({},{}) on={} {}", (int) cursorSX, (int) cursorSY,
 						real == overlay ? "OVERLAY" : (real == null ? "none" : real.getClass().getSimpleName()),
@@ -393,10 +399,13 @@ public final class MouseReleaseMod implements ClientModInitializer {
 		if (leftHeld && (gesture == Gesture.PENDING || gesture == Gesture.HOLD)) {
 			dragAccum += Math.sqrt(xrel * xrel + yrel * yrel);
 			if (dragAccum > DRAG_THRESHOLD_PX) {
-				// 纯拖动转视角；挖掘/使用中止 —— 拖动绝不伴随点击。
-				// 键态保持点亮（物理左键仍按着，Keystrokes 应如实显示），
-				// 连续挖掘由 allowFreeMining()==(gesture==HOLD) 门控自然停止。
-				gesture = Gesture.DRAG;
+				// 进入拖动转视角。若尚未提交长按 → 本次按压定性为“纯拖动”，永不触发点击；
+				// 若已在长按挖掘（HOLD）→ 保持挖掘，叠加转视角（边挖边瞄，与原版手感一致）。
+				dragging = true;
+				if (gesture == Gesture.PENDING) {
+					gesture = Gesture.DRAG;
+					setGameButton(InputConstants.MOUSE_BUTTON_LEFT, false);
+				}
 			}
 		} else if (!leftHeld && gesture == Gesture.NONE && hudContext(client) && client.player != null) {
 			// 悬停检测（聊天富文本 tooltip）
@@ -435,6 +444,7 @@ public final class MouseReleaseMod implements ClientModInitializer {
 			releaseGesture(client);
 		} else {
 			setGameButton(InputConstants.MOUSE_BUTTON_LEFT, false);
+			dragging = false;
 			gesture = Gesture.NONE;
 		}
 	}
@@ -556,6 +566,7 @@ public final class MouseReleaseMod implements ClientModInitializer {
 		}
 		// 任何手势结束（含 DRAG 松开）统一熄灭键帽
 		setGameButton(InputConstants.MOUSE_BUTTON_LEFT, false);
+		dragging = false;
 		gesture = Gesture.NONE;
 	}
 
@@ -600,6 +611,8 @@ public final class MouseReleaseMod implements ClientModInitializer {
 	private static void resetGesture() {
 		gesture = Gesture.NONE;
 		leftHeld = false;
+		rightHeld = false;
+		dragging = false;
 		dragAccum = 0.0;
 		hoverStyle = null;
 	}
