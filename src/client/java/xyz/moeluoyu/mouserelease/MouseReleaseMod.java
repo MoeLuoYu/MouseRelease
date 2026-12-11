@@ -510,7 +510,7 @@ public final class MouseReleaseMod implements ClientModInitializer {
 
 	/** handleAccumulatedMovement 门控：仅"纯拖动"时放行转视角。 */
 	public static boolean isCameraDragActive() {
-		return gesture == Gesture.DRAG;
+		return cursorFree && (dragging || (rightHeld && gesture == Gesture.NONE));
 	}
 
 	/** handleKeybinds 连续挖掘门控：仅"按住挖掘"态。 */
