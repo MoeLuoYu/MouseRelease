@@ -403,8 +403,10 @@ public final class MouseReleaseMod implements ClientModInitializer {
 				// 若已在长按挖掘（HOLD）→ 保持挖掘，叠加转视角（边挖边瞄，与原版手感一致）。
 				dragging = true;
 				if (gesture == Gesture.PENDING) {
+					// 长按提交前的拖动 → 定性为纯转视角，本次按压不再触发点击；
+					// 但键帽保持点亮（物理左键仍按着，Keystrokes 应如实显示），
+					// 熄灭统一发生在松手（releaseGesture/onScreenRelease）。
 					gesture = Gesture.DRAG;
-					setGameButton(InputConstants.MOUSE_BUTTON_LEFT, false);
 				}
 			}
 		} else if (!leftHeld && gesture == Gesture.NONE && hudContext(client) && client.player != null) {
